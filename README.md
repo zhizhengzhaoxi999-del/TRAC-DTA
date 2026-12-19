@@ -1,200 +1,203 @@
 # TRAC-DTA
 
-Official research-code repository for **TRAC-DTA: Drug–Target Affinity Prediction**.
+Official implementation of **TRAC-DTA** (*Target-aware Representation and Affinity Correction for Drug–Target Affinity Prediction*):
 
-This repository currently contains the KIBA random-interaction-split training and analysis script. The script implements a two-stage training workflow: an absolute affinity predictor followed by target-conditioned relational residual refinement. It also exports matched ABS/FINAL predictions and analysis outputs for TCMF and TAPC.
+> **Pair-Conditioned Multimodal Representation Learning and Reference-Guided Residual Correction for Drug–Target Affinity Prediction**  
+> Hongcheng Peng, Zongrui Sui, Daying Lu\*, Meiling Sun, Yue Liu, Xiaoyi Dong  
+> *School of Cyber Science and Engineering, Qufu Normal University, Qufu 273165, China*  
+> \*Corresponding author: `DayingLu_QFNU@126.com`
 
-> **Scope and reproducibility note**
->
-> The code currently included here is the KIBA random-interaction-split experiment script. It is not, by itself, a complete reproduction package for every experiment reported in the manuscript (for example, all KIBA experimental configurations, DAVIS scaffold splits, cold-start settings, external Human evaluation, and all baselines). Additional scripts and configurations should be added before claiming that the entire paper is fully reproducible from this repository.
+---
 
-## Repository structure
+## Overview
+
+TRAC-DTA is a structure-free, two-stage deep learning framework for continuous drug–target binding affinity (DTA) prediction using only **1D sequences** (frozen MoLFormer and ESM-2 embeddings) and **2D graphs** (RDKit molecular graphs and protein residue-chain graphs encoded via GIN–GAT):
+
+- **Stage 1 — Pair-Conditioned Multimodal Representation Learning (`y_ABS`)**:
+  - **PCIP** (*Pair-Conditioned Interactive Pooling*): pair-dependent positional readout at linear complexity within both sequence and graph modalities.
+  - **TCMF** (*Target-Conditioned Modality Fusion*): dynamically weights sequence vs. graph representations conditioned on the paired entity, with training-only supervised contrastive regularization.
+  - **Gated Pair Fusion & TAPC** (*Target-Aware Prototype Calibration*): combines entity vectors and calibrates the joint representation using protein-modulated latent prototypes before absolute affinity regression.
+- **Stage 2 — Reference-Guided Residual Correction (`y_FINAL`)**:
+  - Freezes the entire Stage 1 pathway and compares each query against up to **4 same-target training references** through a directional relation encoder.
+  - Aggregates query–reference relations via predicted reliability and applies a gated residual update supervised by residual MSE, direction, reliability, and error-aware within-target ranking losses.
+  - **No reference-label leakage at inference**: reference affinity labels are used strictly for training supervision; when no target-matched training references exist, the residual gate collapses to zero and returns the Stage 1 prediction (`y_ABS`) directly.
+
+---
+
+## Repository Structure
 
 ```text
 TRAC-DTA/
-├── trac-dta.py
-├── requirements.txt
-├── LICENSE
-├── .gitignore
+├── predict.py                          # Standalone CLI for single-pair & batch CSV inference
+├── trac_dta/
+│   ├── __init__.py
+│   └── model.py                        # Canonical TRAC_DTA_Model, graph builders, Roy's rm2 & metrics
+├── scripts/
+│   ├── extract_plm_features.py         # Unified MoLFormer + ESM-2 embedding extractor (KIBA / DAVIS)
+│   ├── train_kiba_random.py            # KIBA 8:1:1 random-split two-stage training (seeds 42,1,8,222,430)
+│   ├── train_davis_random.py           # DAVIS 8:1:1 random-split two-stage training (seeds 42,1,8,222,430)
+│   ├── train_kiba_coldstart.py         # KIBA cold-drug, cold-target, and cold-both evaluation
+│   ├── train_davis_coldstart.py        # DAVIS cold-drug, cold-target, and cold-both evaluation
+│   ├── export_stage2_predictions.py    # Paired ABS vs. FINAL prediction export on KIBA
+│   └── reevaluate_cold_rm2.py          # Re-evaluate saved cold-start checkpoints with Roy's rm2
+├── experiments/
+│   ├── scaffold/                       # KIBA Bemis–Murcko scaffold split & LightDTA comparison suite
+│   └── human_zeroshot/                 # Zero-shot KIBA -> Human binary interaction ranking suite
 ├── Data/
-│   └── KIBA/
-│       └── plm_features_SOTA/
-│           └── .gitkeep
-└── Pretrained_Data/
-    └── .gitkeep
+│   ├── DAVIS/                          # PocketDTA-curated DAVIS (68 drugs, 434 targets, 29,512 pairs)
+│   ├── KIBA/                           # PocketDTA-curated KIBA (2,061 drugs, 228 targets, 117,210 pairs)
+│   └── Human/                          # External Human benchmark (5,965 deduplicated test pairs)
+├── records/                            # Saved split indices (.npz), reference banks, manifests & summaries
+├── environment.json                    # Verified compute environment (Python 3.9.25, PyTorch 2.8.0+cu128)
+├── requirements.txt
+└── LICENSE
 ```
 
-The `Data/` and `Pretrained_Data/` directories are intentionally kept empty in this public repository. Dataset files and precomputed pretrained embeddings are not distributed here.
+---
 
-## Method overview
+## Environment Setup
 
-The supplied script includes:
-
-- Molecular and protein graph encoders based on GIN/GAT layers.
-- Bidirectional Interactive Pooling for sequence/graph positional readout.
-- Target-Conditioned Modality Fusion (TCMF).
-- Target-Conditioned Affinity Prototype Calibration (TAPC).
-- A two-stage training procedure:
-  1. Train the absolute affinity predictor.
-  2. Freeze the absolute prediction pathway and train the target-conditioned relational residual branch.
-- Same-target training-reference construction. Validation and test references are selected from the training split only; reference affinity labels are not supplied as prediction inputs.
-- Export and diagnostic routines for ABS/FINAL predictions, TCMF weights, TAPC analysis, and result bundles.
-
-Please consult the source code and the manuscript for the exact mathematical definitions and experimental protocol.
-
-## Requirements
-
-### Software
-
-The script imports the following packages:
-
-- Python
-- PyTorch
-- NumPy
-- pandas
-- tqdm
-- NetworkX
-- scikit-learn
-- SciPy
-- RDKit
-
-Matplotlib is used for optional plot previews in the result-export workflow.
-
-A previously used environment for this project was Python 3.9.25 with PyTorch 2.4.1 and CUDA 11.8. The exact compatible PyTorch wheel depends on the local operating system, NVIDIA driver, and GPU. The code also attempts to use `torch.compile`; if compilation is unavailable or fails, it falls back to eager execution.
-
-### Create an environment
+Experiments were conducted on an NVIDIA GeForce RTX 4090 GPU with **Python 3.9.25**, **PyTorch 2.8.0+cu128**, and **CUDA 12.8** (see `environment.json`).
 
 ```bash
 conda create -n trac_dta python=3.9 -y
 conda activate trac_dta
-```
 
-Install PyTorch using the official selector for your platform and CUDA configuration:
+# Install PyTorch matching your CUDA toolkit (example for CUDA 12.8):
+pip install torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cu128
 
-https://pytorch.org/get-started/locally/
-
-For the previously used PyTorch 2.4.1 / CUDA 11.8 stack, an installation command may be:
-
-```bash
-pip install torch==2.4.1 --index-url https://download.pytorch.org/whl/cu118
-```
-
-Then install the remaining dependencies:
-
-```bash
+# Install remaining dependencies
 pip install -r requirements.txt
 ```
 
-If you use a CPU-only environment, install the CPU build of PyTorch instead. GPU training is recommended for practical runtime.
+---
 
-## Data preparation
+## Data & Feature Preparation
 
-### 1. KIBA source files
+Preprocessed benchmark inputs (`drug_smiles.json`, `protein_seq.json`, and `Y.txt` following the PocketDTA curation protocol) are included directly under `Data/DAVIS/` and `Data/KIBA/`.
 
-Place the following files in `Data/KIBA/`:
-
-```text
-Data/
-└── KIBA/
-    ├── drug_smiles.json
-    ├── protein_seq.json
-    ├── Y.txt
-    └── plm_features_SOTA/
-        └── plm_embeddings_sota_final.pt
-```
-
-Expected input formats:
-
-- `drug_smiles.json`: JSON object mapping each drug identifier to its SMILES string.
-- `protein_seq.json`: JSON object mapping each protein identifier to its amino-acid sequence.
-- `Y.txt`: numeric affinity matrix. The script accepts either drug-by-protein or protein-by-drug orientation and transposes the matrix when its dimensions match the latter.
-- `plm_embeddings_sota_final.pt`: PyTorch serialized feature dictionary containing the following keys:
-  - `drug_id2idx`
-  - `prot_id2idx`
-  - `drug_feats`
-  - `prot_feats`
-  - `drug_masks`
-  - `prot_masks`
-
-The supplied script expects drug pretrained features with 768 dimensions and protein pretrained features with 2560 dimensions. Drug and protein sequence masks must correspond to the feature tensors and identifier mappings.
-
-### 2. Pretrained features
-
-The pretrained feature file is **not included** in this repository. Place the compatible feature file at:
-
-```text
-Data/KIBA/plm_features_SOTA/plm_embeddings_sota_final.pt
-```
-
-This repository script consumes precomputed embeddings; it does not generate the pretrained embeddings. The feature extraction procedure, model checkpoint, and preprocessing settings should be documented and made available separately if required for exact reproduction.
-
-### 3. Data access and licensing
-
-Obtain KIBA and any pretrained resources from their original providers or the sources cited in the manuscript. Follow the original dataset and pretrained-model terms of use. Do not upload third-party datasets, pretrained weights, or derived files unless their licenses and redistribution terms permit it.
-
-The public repository intentionally contains empty data directories only. Users must obtain and prepare the required files themselves.
-
-## Training and reproduction
-
-From the repository root, after preparing all required files:
+Before training, extract the frozen **MoLFormer** (`ibm/MoLFormer-XL-both-10pct`, 768-d, max length 512) and **ESM-2 3B** (`facebook/esm2_t36_3B_UR50D`, 2,560-d, max length 1,024) embeddings:
 
 ```bash
-python -u trac-dta.py
+# Extract PLM embeddings for KIBA -> Data/KIBA/plm_features_SOTA/plm_embeddings_sota_final.pt
+python scripts/extract_plm_features.py --dataset KIBA
+
+# Extract PLM embeddings for DAVIS -> Data/DAVIS/plm_features_SOTA/plm_embeddings_sota_final.pt
+python scripts/extract_plm_features.py --dataset DAVIS
 ```
 
-The script uses the KIBA random-interaction split. The nominal split is 80% training, 10% validation, and 10% test. The script:
+> **Tip:** To use local Hugging Face snapshots or a custom mirror, pass `--drug-model <path>`, `--prot-model <path>`, or `--hf-endpoint <url>`.
 
-1. Loads the KIBA interaction matrix, drug SMILES, protein sequences, and pretrained features.
-2. Builds or loads graph caches.
-3. Constructs same-target training references.
-4. Trains Stage 1 (absolute affinity prediction).
-5. Selects the Stage-1 checkpoint using validation performance and initializes Stage 2 from the validation-selected Best-CI checkpoint.
-6. Freezes the absolute prediction pathway and trains the relational residual modules.
-7. Evaluates and exports ABS/FINAL predictions and TCMF/TAPC analysis outputs.
-8. Creates a results bundle under the configured KIBA result directory.
+---
 
-A normal run performs training and export automatically. To re-export outputs from checkpoints produced by this script, use:
+## Reproducing Paper Experiments
+
+### 1. Standard Random-Split Benchmarks (DAVIS & KIBA)
+
+Both scripts run 8:1:1 random splits across the five benchmark seeds (`42, 1, 8, 222, 430`) and save Stage 1 / Stage 2 checkpoints and test metrics under `Data/<DATASET>/cache_trac_dta_v31_tcmf_tapc/`:
 
 ```bash
-python -u trac-dta.py --export-only
+python scripts/train_kiba_random.py
+python scripts/train_davis_random.py
 ```
 
-The `--export-only` option requires the corresponding saved checkpoints, split/reference file, and run manifest from a previous run. It does not train a new model.
+| Dataset | CI | MSE | $r_m^2$ | Pearson | Spearman |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **KIBA** | `0.903 ± 0.002` | `0.131 ± 0.007` | `0.790 ± 0.011` | `0.900 ± 0.006` | `0.896 ± 0.003` |
+| **DAVIS** | `0.908 ± 0.004` | `0.170 ± 0.008` | `0.756 ± 0.017` | `0.887 ± 0.005` | `0.717 ± 0.007` |
 
-### Reproducibility notes
+### 2. Cold-Start Generalization (Cold-Drug, Cold-Target, Cold-Both)
 
-- The script records source-data SHA-256 hashes, split indices, fixed training-reference indices, and a run manifest.
-- Validation/test reference features are constructed only from training interactions.
-- The validation set is used for checkpoint selection. Test-set monitoring is also present in the supplied training loop; for a strictly blind final evaluation protocol, ensure test results are not used to make training or model-selection decisions.
-- GPU model, driver, CUDA/PyTorch build, and library versions can affect runtime and numerical behavior.
-- Full-paper reproduction requires the corresponding scripts and configurations for the other datasets, split protocols, and external evaluations. These are not included in this initial repository package.
-
-## Outputs
-
-The script writes checkpoints, split/reference metadata, prediction exports, diagnostics, and a compressed analysis bundle under the configured KIBA result directory.
-
-Graph preprocessing cache files are written under:
-
-```text
-Data/KIBA/cache_kiba_max_speed/
+```bash
+python scripts/train_kiba_coldstart.py
+python scripts/train_davis_coldstart.py
 ```
 
-These generated files are excluded from version control by `.gitignore`.
+### 3. Bemis–Murcko Scaffold Splitting (KIBA)
 
-## Citation
+Exact scaffold-disjoint split indices and target-matched reference banks are archived in `records/scaffold_kiba/`. See `experiments/scaffold/README.md` for running TRAC-DTA, DeepDTA, and LightDTA on the common 221-target KIBA subset:
 
-If you use this code, please cite the associated TRAC-DTA paper:
-
-```text
-[Insert the final published or preprint citation here.]
+```bash
+python experiments/scaffold/trac_dta_kiba_scaffold_3seeds.py --data-path Data/KIBA --output-dir results/kiba_scaffold
+python experiments/scaffold/run_common_kiba.py --audit-only
+python experiments/scaffold/run_common_kiba.py
 ```
+
+### 4. External Zero-Shot Ranking on the Human Dataset
+
+See `experiments/human_zeroshot/README.md` for the full KIBA-to-Human zero-shot evaluation protocol (5,965 deduplicated pairs):
+
+```bash
+cd experiments/human_zeroshot
+python run.py environment
+python run.py prepare
+python run.py evaluate
+```
+
+### 5. Paired ABS vs. FINAL Stage 2 Export
+
+```bash
+python scripts/export_stage2_predictions.py \
+  --checkpoint-dir path/to/kiba_stage2_weights \
+  --output-dir results/kiba_stage2_analysis
+```
+
+---
+
+## Standalone Inference on Arbitrary SMILES & Protein Sequences
+
+`predict.py` runs end-to-end inference on any new ligand SMILES and protein sequence using a trained TRAC-DTA checkpoint (`.pth`).
+
+### Single-Pair Prediction (Stage 1 Reference-Free Fallback)
+
+```bash
+python predict.py \
+  --checkpoint path/to/stage2_best_final_mse_seed_430.pth \
+  --smiles "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1" \
+  --sequence "MENFQKVEKIGEGTYGVVYKARNKLTGEVVALKKIRLDTETEGVPSTAIREISLLKELNHPNIVKLLDVIHTENKLYLVFEFLHQDLKKFMDASALTGIPLPLIKSYLFQLLQGLAFCHSHRVLHRDLKPQNLLINTEGAIKLADFGLARAFGVPVRTYTHEVVTLWYRAPEILLGCKYYSTAVDIWSLGCIFAEMVTRRALFPGDSEIDQLFRIFRTLGTPDEVVWPGVTSMPDYKPSFPKWARQDFSKVVPPLDEDGRSLLSQMLHYDPNKRISAKAALAHPFFQDVTKPVPHLRL"
+```
+
+### Single-Pair Prediction with Same-Target Reference SMILES (Stage 2 Correction)
+
+Supply up to four known ligand SMILES for the same target (no reference affinity labels are needed):
+
+```bash
+python predict.py \
+  --checkpoint path/to/stage2_best_final_mse_seed_430.pth \
+  --smiles "<query_smiles>" \
+  --sequence "<target_sequence>" \
+  --ref-smiles "<ref_smiles_1>" "<ref_smiles_2>" "<ref_smiles_3>" "<ref_smiles_4>"
+```
+
+### Batch CSV Prediction
+
+Prepare a CSV with columns `smiles,sequence` (and an optional semicolon-separated `ref_smiles` column):
+
+```bash
+python predict.py \
+  --checkpoint path/to/stage2_best_final_mse_seed_430.pth \
+  --input-csv pairs.csv \
+  --output-csv predictions.csv
+```
+
+> **Note on Pretrained Checkpoints & PLM Caches:** Because trained `.pth` weights and full MoLFormer/ESM-2 feature caches exceed GitHub's file-size limits, they are excluded from the Git tree and can be regenerated deterministically with the scripts above (or obtained from the corresponding author / release archive upon publication).
+
+---
 
 ## License
 
-This repository is distributed under the MIT License. See `LICENSE`.
+This project is released under the **MIT License** (see `LICENSE`). Third-party vendored code under `experiments/human_zeroshot/vendor/s4pred/` retains its original license.
 
-Third-party datasets, pretrained models, and pretrained feature files are not covered by this repository license; their original terms remain applicable.
+## Citation
 
-## Contact
+If you find TRAC-DTA useful in your research, please cite:
 
-For questions about the implementation, please contact the corresponding author listed in the associated TRAC-DTA paper.
+```bibtex
+@article{peng2026tracdta,
+  title   = {Pair-Conditioned Multimodal Representation Learning and Reference-Guided Residual Correction for Drug--Target Affinity Prediction},
+  author  = {Peng, Hongcheng and Sui, Zongrui and Lu, Daying and Sun, Meiling and Liu, Yue and Dong, Xiaoyi},
+  journal = {Journal of Chemical Information and Modeling},
+  year    = {2026},
+  note    = {Submitted}
+}
+```

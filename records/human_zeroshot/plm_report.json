@@ -1,0 +1,62 @@
+{
+  "seed": 430,
+  "source_cache_sha256": "9aec3632f9400c2e6864d634a25a3b3f9d7aa2b61ce0cf863e66cb7dbf7cce95",
+  "Human_csv_sha256": "ae0308de9b55e4edadc0fcd0b7908658777324fb78202efc2d69278c1e93f14f",
+  "new_drugs": 2694,
+  "new_proteins": 1892,
+  "reused_drugs": 31,
+  "reused_proteins": 109,
+  "generation": "sorted entity strings; MoLFormer FP32 batches of 24, ESM-2 3B FP16 batches of 1; longest batch padding, fixed final lengths",
+  "feature_seed_selection": false,
+  "probe_results": [
+    {
+      "kind": "drug",
+      "entity_id": "D353",
+      "relative_RMSE": 0.3963583951971316,
+      "cosine": 0.920630853610433,
+      "cache_identity_required": false
+    },
+    {
+      "kind": "drug",
+      "entity_id": "D1591",
+      "relative_RMSE": 0.3462953114950978,
+      "cosine": 0.9398203789750448,
+      "cache_identity_required": false
+    },
+    {
+      "kind": "protein",
+      "entity_id": "P67870",
+      "relative_RMSE": 0.0016535622480307608,
+      "cosine": 0.999998632865838,
+      "cache_identity_required": true
+    },
+    {
+      "kind": "protein",
+      "entity_id": "P42345",
+      "relative_RMSE": 0.0019825692539050255,
+      "cosine": 0.9999980347224376,
+      "cache_identity_required": true
+    }
+  ],
+  "models": {
+    "drug": {
+      "requested": "ibm/MoLFormer-XL-both-10pct",
+      "snapshot": "<LOCAL_ROOT>/huggingface/hub/models--ibm--MoLFormer-XL-both-10pct/snapshots/7b12d946c181a37f6012b9dc3b002275de070314",
+      "deterministic_eval": false
+    },
+    "protein": {
+      "requested": "<LOCAL_ROOT>/huggingface/hub/models--facebook--esm2_t36_3B_UR50D/snapshots/476b639933c8baad5ad09a60ac1a87f987b656fc",
+      "snapshot": "<LOCAL_ROOT>/huggingface/hub/models--facebook--esm2_t36_3B_UR50D/snapshots/476b639933c8baad5ad09a60ac1a87f987b656fc",
+      "deterministic_eval": null
+    }
+  },
+  "source_cache_model_info": {
+    "drug_model": "molformer",
+    "prot_model": "esm2_3b_fp16",
+    "padding_strategy": "fixed_max_len"
+  },
+  "torch_version": "2.8.0+cu128",
+  "transformers_version": "4.57.1",
+  "status": "completed",
+  "historical_stochastic_drug_RNG_recovered": false
+}

@@ -1,8 +1,19 @@
-numpy
-pandas
-tqdm
-networkx
-scikit-learn
-scipy
-rdkit
-matplotlib
+# Core scientific & deep learning dependencies verified on Python 3.9.25 + PyTorch 2.8.0+cu128
+# Install PyTorch first according to your CUDA version:
+#   pip install torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cu128
+
+numpy==1.26.3
+scipy==1.13.1
+pandas==2.3.3
+scikit-learn==1.6.1
+networkx==3.2.1
+rdkit-pypi==2022.9.5
+transformers==4.57.1
+huggingface-hub==0.36.0
+tokenizers==0.22.1
+safetensors==0.6.2
+biopython==1.85
+matplotlib==3.9.4
+PyYAML==6.0.3
+tqdm==4.67.1
+torch-geometric==2.6.1

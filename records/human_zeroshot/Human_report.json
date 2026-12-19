@@ -1,0 +1,119 @@
+{
+  "status": "completed",
+  "seed": 430,
+  "Human_training": false,
+  "score_direction": "larger predicted KIBA score ranks stronger interaction; fixed, not selected using Human labels",
+  "metrics": [
+    {
+      "model": "TRAC-DTA",
+      "group": "all",
+      "n": 5965,
+      "n_positive": 2601,
+      "n_negative": 3364,
+      "AUROC": 0.6470653951352288,
+      "AUPRC_AP": 0.5889853514367935,
+      "AUPRC_trapezoid": 0.5933528126972365
+    },
+    {
+      "model": "DeepDTA",
+      "group": "all",
+      "n": 5965,
+      "n_positive": 2601,
+      "n_negative": 3364,
+      "AUROC": 0.5316387390562762,
+      "AUPRC_AP": 0.4954012605756187,
+      "AUPRC_trapezoid": 0.4951184740206045
+    },
+    {
+      "model": "SMFF-DTA",
+      "group": "all",
+      "n": 5965,
+      "n_positive": 2601,
+      "n_negative": 3364,
+      "AUROC": 0.5069835597851553,
+      "AUPRC_AP": 0.5051070702518958,
+      "AUPRC_trapezoid": 0.5047493850205546
+    },
+    {
+      "model": "TRAC-DTA",
+      "group": "reference_available",
+      "n": 418,
+      "n_positive": 229,
+      "n_negative": 189,
+      "AUROC": 0.8342690788105633,
+      "AUPRC_AP": 0.8561821726052943,
+      "AUPRC_trapezoid": 0.8554477723704123
+    },
+    {
+      "model": "DeepDTA",
+      "group": "reference_available",
+      "n": 418,
+      "n_positive": 229,
+      "n_negative": 189,
+      "AUROC": 0.8034934497816594,
+      "AUPRC_AP": 0.8602315679845705,
+      "AUPRC_trapezoid": 0.8600787849807948
+    },
+    {
+      "model": "SMFF-DTA",
+      "group": "reference_available",
+      "n": 418,
+      "n_positive": 229,
+      "n_negative": 189,
+      "AUROC": 0.7674499202883481,
+      "AUPRC_AP": 0.8407758087604204,
+      "AUPRC_trapezoid": 0.8403954287409304
+    },
+    {
+      "model": "TRAC-DTA",
+      "group": "reference_unavailable",
+      "n": 5547,
+      "n_positive": 2372,
+      "n_negative": 3175,
+      "AUROC": 0.6281394484205494,
+      "AUPRC_AP": 0.5483201622162808,
+      "AUPRC_trapezoid": 0.5521449236017865
+    },
+    {
+      "model": "DeepDTA",
+      "group": "reference_unavailable",
+      "n": 5547,
+      "n_positive": 2372,
+      "n_negative": 3175,
+      "AUROC": 0.5043116543400035,
+      "AUPRC_AP": 0.4445114127803075,
+      "AUPRC_trapezoid": 0.4440852176102481
+    },
+    {
+      "model": "SMFF-DTA",
+      "group": "reference_unavailable",
+      "n": 5547,
+      "n_positive": 2372,
+      "n_negative": 3175,
+      "AUROC": 0.48198775743251315,
+      "AUPRC_AP": 0.451964467800154,
+      "AUPRC_trapezoid": 0.45151810695810346
+    }
+  ],
+  "provenance": {
+    "TRAC-DTA": {
+      "checkpoint_sha256": "5d365ecdd29d0d8b82bd1a611ba21b4f4b6c3365cd753f30f18fef76b8cb66af",
+      "bank_sha256": "be56328fe08f32398760a41b13ed953ae2fc3c0bb2fe0ab32be0d90d7843eef0"
+    },
+    "DeepDTA": {
+      "checkpoint_sha256": "f8e280664b15bd230e1ddedb8e5f049ea52e17a4be9fe9cb2fdceee23baf6095",
+      "source_validation_MSE": 0.15921162678447476
+    },
+    "SMFF-DTA": {
+      "checkpoint_sha256": "d14be0d7889d59cde88c606063719b38b47d36a10f94377821a82ae8ff132f9c",
+      "source_validation_MSE": 0.31041132735549576
+    }
+  },
+  "limits": [
+    "Single training seed; not a multi-seed robustness claim.",
+    "Human evaluates binary interaction ranking, not affinity accuracy.",
+    "No exact source-pair overlap after canonical-isomeric-SMILES/exact-sequence exclusion; homologs may remain.",
+    "The no-reference case follows the complete TRAC model zero-correction rule.",
+    "Historical stochastic MoLFormer features are reused for known entities; new features use a prespecified seed."
+  ]
+}

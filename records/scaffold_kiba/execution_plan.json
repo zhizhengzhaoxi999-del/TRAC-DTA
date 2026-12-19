@@ -1,0 +1,130 @@
+{
+  "seeds": [
+    1,
+    42,
+    222
+  ],
+  "gpu": "0",
+  "shared_splits": "./results/KIBA_scaffold_COMMON_EXACT_1_42_222/ours/splits",
+  "order": [
+    {
+      "name": "preflight",
+      "command": [
+        "<LOCAL_HOME>/miniconda3/envs/ccl_dti_torch23/bin/python",
+        "-u",
+        "./lightdta_worker.py",
+        "--data-path",
+        "./results/KIBA_scaffold_COMMON_EXACT_1_42_222/prepared_kiba",
+        "--light-data",
+        "./Data/KIBA",
+        "--output",
+        "./results/KIBA_scaffold_COMMON_EXACT_1_42_222",
+        "--teacher-epochs",
+        "2000",
+        "--student-epochs",
+        "2000",
+        "--batch",
+        "512",
+        "--lr",
+        "0.0005",
+        "--patience",
+        "100",
+        "--audit-only"
+      ]
+    },
+    {
+      "name": "lightdta_seed_1",
+      "command": [
+        "<LOCAL_HOME>/miniconda3/envs/ccl_dti_torch23/bin/python",
+        "-u",
+        "./lightdta_worker.py",
+        "--data-path",
+        "./results/KIBA_scaffold_COMMON_EXACT_1_42_222/prepared_kiba",
+        "--light-data",
+        "./Data/KIBA",
+        "--output",
+        "./results/KIBA_scaffold_COMMON_EXACT_1_42_222",
+        "--teacher-epochs",
+        "2000",
+        "--student-epochs",
+        "2000",
+        "--batch",
+        "512",
+        "--lr",
+        "0.0005",
+        "--patience",
+        "100",
+        "--seed",
+        "1"
+      ]
+    },
+    {
+      "name": "lightdta_seed_42",
+      "command": [
+        "<LOCAL_HOME>/miniconda3/envs/ccl_dti_torch23/bin/python",
+        "-u",
+        "./lightdta_worker.py",
+        "--data-path",
+        "./results/KIBA_scaffold_COMMON_EXACT_1_42_222/prepared_kiba",
+        "--light-data",
+        "./Data/KIBA",
+        "--output",
+        "./results/KIBA_scaffold_COMMON_EXACT_1_42_222",
+        "--teacher-epochs",
+        "2000",
+        "--student-epochs",
+        "2000",
+        "--batch",
+        "512",
+        "--lr",
+        "0.0005",
+        "--patience",
+        "100",
+        "--seed",
+        "42"
+      ]
+    },
+    {
+      "name": "lightdta_seed_222",
+      "command": [
+        "<LOCAL_HOME>/miniconda3/envs/ccl_dti_torch23/bin/python",
+        "-u",
+        "./lightdta_worker.py",
+        "--data-path",
+        "./results/KIBA_scaffold_COMMON_EXACT_1_42_222/prepared_kiba",
+        "--light-data",
+        "./Data/KIBA",
+        "--output",
+        "./results/KIBA_scaffold_COMMON_EXACT_1_42_222",
+        "--teacher-epochs",
+        "2000",
+        "--student-epochs",
+        "2000",
+        "--batch",
+        "512",
+        "--lr",
+        "0.0005",
+        "--patience",
+        "100",
+        "--seed",
+        "222"
+      ]
+    },
+    {
+      "name": "ours_seeds_1_42_222",
+      "command": [
+        "<LOCAL_HOME>/miniconda3/envs/ccl_dti_torch23/bin/python",
+        "-u",
+        "./trac_dta_kiba_scaffold_3seeds.py",
+        "--data-path",
+        "./results/KIBA_scaffold_COMMON_EXACT_1_42_222/prepared_kiba",
+        "--plm-path",
+        "./Data/KIBA/plm_features_SOTA/plm_embeddings_sota_final.pt",
+        "--output-dir",
+        "./results/KIBA_scaffold_COMMON_EXACT_1_42_222/ours"
+      ]
+    }
+  ],
+  "teacher": "fresh supervised teacher per split, trained on train only; validation MSE selection",
+  "feature_access": "PPI/structure/random-walk input features; no affinity labels from validation/test for fitting"
+}

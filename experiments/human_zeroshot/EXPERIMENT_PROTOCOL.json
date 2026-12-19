@@ -1,0 +1,33 @@
+{
+  "task": "KIBA -> Human interaction discrimination",
+  "models": [
+    "TRAC-DTA",
+    "DeepDTA",
+    "SMFF-DTA"
+  ],
+  "split_seed": 430,
+  "training_seed": 430,
+  "n_training_runs_per_model": 1,
+  "source_split": "random interaction 8:1:1, shared actual indices",
+  "final_checkpoint_selection": "minimum KIBA validation MSE",
+  "TRAC_stage2_initialization": "Stage1 validation Best-CI, original model rule",
+  "TRAC_settings": {
+    "STAGE1_EPOCHS": 200,
+    "STAGE2_EPOCHS": 60,
+    "BATCH_SIZE": 256,
+    "STAGE1_MAX_LR": 0.00018,
+    "STAGE2_MAX_LR": 0.0001,
+    "REL_K": 4,
+    "TAPC_NUM_PROTOTYPES": 8
+  },
+  "Human_training": false,
+  "Human_finetuning": false,
+  "Human_model_selection": false,
+  "Human_score_direction_selection": false,
+  "primary_metrics": [
+    "AUROC",
+    "AUPRC_AP"
+  ],
+  "rm2": "corrected Pearson-squared version for source regression only",
+  "experiment_results_available": false
+}

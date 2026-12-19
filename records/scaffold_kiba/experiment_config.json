@@ -1,0 +1,28 @@
+{
+  "dataset": "KIBA",
+  "data_path": "./results/KIBA_scaffold_COMMON_EXACT_1_42_222/prepared_kiba",
+  "plm_path": "./Data/KIBA/plm_features_SOTA/plm_embeddings_sota_final.pt",
+  "plm_sha256": "9aec3632f9400c2e6864d634a25a3b3f9d7aa2b61ce0cf863e66cb7dbf7cce95",
+  "script_sha256": "1fe2402888fc55837a40d55e24961c4e08472325236910319d8ad13ae52ddace",
+  "rdkit_version": "2022.09.5",
+  "torch_version": "2.8.0+cu128",
+  "sample_sha256": "76484745af58d4caa0c1eb8032131b2653b8471cbd1c902108710db2d5cc5933",
+  "seeds": [
+    1,
+    42,
+    222
+  ],
+  "primary_checkpoint": "stage2_best_validation_MSE",
+  "stage2_initialization": "stage1_best_validation_CI",
+  "enable_compile": true,
+  "batch_size": 256,
+  "eval_batch_size": 128,
+  "stage1_epochs": 200,
+  "stage2_epochs": 60,
+  "stage1_patience": 60,
+  "stage2_patience": 20,
+  "stage1_lr": 0.00018,
+  "stage2_lr": 0.0001,
+  "affinity_unit": "raw_KIBA_score",
+  "label_normalization": "none"
+}

@@ -1,0 +1,116 @@
+{
+  "protocol": "KIBA regression training -> frozen Human interaction discrimination",
+  "seed": 430,
+  "input_sha256": {
+    "./Data/KIBA/drug_smiles.json": "1ebbc2e707ce7cc822e09142e1c4c93911eeab73f063b8a42a5fd776339115ac",
+    "./Data/KIBA/protein_seq.json": "00bffba361b0a1d2b2d9391857455dac14f5d30ac1c3f795c3301ab94a024091",
+    "./Data/KIBA/Y.txt": "de702b25c14556dfe027a1c1cc67c93b95e686cd64adaa439e8154db6d972ddc",
+    "./kiba_to_human_seed430_prepared/Human_original.txt": "0ec3598606d3cb20e65ba0e16cacd45b625994a90d4a0d301ece1e62143dedfe"
+  },
+  "source_data_dir": "./Data/KIBA",
+  "human_source_path": "./kiba_to_human_seed430_prepared/Human_original.txt",
+  "feature_cache_path": "./Data/KIBA/plm_features_SOTA/plm_embeddings_sota_final.pt",
+  "feature_cache_exists": true,
+  "source_counts": {
+    "drug_ids": 2061,
+    "protein_ids": 228,
+    "affinities": 117210,
+    "train": 93768,
+    "validation": 11721,
+    "test": 11721
+  },
+  "source_label_min": 0.0,
+  "source_label_max": 17.200180053710938,
+  "source_label_transform": "identity; higher KIBA score ranks stronger interaction",
+  "source_order": "sorted JSON keys, uploaded loader convention; biological Y row/column ownership not independently verified here",
+  "duplicate_source_sequences": 0,
+  "human_pairs": 5965,
+  "human_drugs": 2725,
+  "human_targets": 2001,
+  "human_class_counts": {
+    "0": 3364,
+    "1": 2601
+  },
+  "human_reference_available": 418,
+  "exclusion_counts": {
+    "pair_present_in_KIBA_any_split": 36,
+    "duplicate_pair": 727
+  },
+  "overlap_identity": "canonical isomeric SMILES + exact full sequence; no salt/tautomer collapse or homology exclusion",
+  "human_csv_sha256": "ae0308de9b55e4edadc0fcd0b7908658777324fb78202efc2d69278c1e93f14f",
+  "source_npz_sha256": "ebaa138657c19eaddcf659df3583bcb261530fa4605347281088442778073937",
+  "sse_path": "./kiba_to_human_seed430_prepared/work/secondary_structure.json",
+  "sse_metadata": {
+    "method": "S4PRED v1.2.4, fixed five-model ensemble, full input sequences",
+    "source": "https://github.com/psipred/s4pred/tree/7f309dfc9a8155efdf30113fb4cb0affb40aeb7e"
+  },
+  "SMFF_missing_KIBA_SSE": 0,
+  "SMFF_missing_Human_SSE": 0,
+  "source_checkpoint_selection": "validation MSE for all three final models; TRAC Stage1 Best-CI initialization preserved",
+  "Human_training": false,
+  "Human_threshold_tuning": false,
+  "primary_metrics": [
+    "AUROC",
+    "AUPRC_AP"
+  ],
+  "secondary_metric": "AUPRC_trapezoid",
+  "feature_generation_seed": 430,
+  "feature_seed_selection": false,
+  "environment": {
+    "python": "3.9.25",
+    "torch": "2.8.0+cu128",
+    "torch_cuda": "12.8",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "capability": [
+      8,
+      9
+    ],
+    "torch_architectures": [
+      "sm_70",
+      "sm_75",
+      "sm_80",
+      "sm_86",
+      "sm_90",
+      "sm_100",
+      "sm_120"
+    ],
+    "cuda_compute_check": "passed"
+  },
+  "PLM_cache_check": {
+    "model_info": {
+      "drug_model": "molformer",
+      "prot_model": "esm2_3b_fp16",
+      "padding_strategy": "fixed_max_len"
+    },
+    "tensors": {
+      "drug": {
+        "features": [
+          2061,
+          512,
+          768
+        ],
+        "masks": [
+          2061,
+          512
+        ],
+        "dtype": "torch.float32"
+      },
+      "prot": {
+        "features": [
+          228,
+          1024,
+          2560
+        ],
+        "masks": [
+          228,
+          1024
+        ],
+        "dtype": "torch.float32"
+      }
+    },
+    "torch_version": "2.8.0+cu128",
+    "cuda_available": true
+  },
+  "missing_packages": []
+}

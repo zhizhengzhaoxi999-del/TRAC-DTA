@@ -1,0 +1,28 @@
+{
+  "seed": 222,
+  "sample_sha256": "76484745af58d4caa0c1eb8032131b2653b8471cbd1c902108710db2d5cc5933",
+  "split_sha256": "56e0616648dcef57d54fdfa925a8cd6b6891b0dc8821a1522eed1f6e6750569f",
+  "subsets": {
+    "train": {
+      "pairs": 90016,
+      "fraction": 0.7995239237212112,
+      "drugs": 1638,
+      "proteins": 221,
+      "scaffolds": 768
+    },
+    "val": {
+      "pairs": 11296,
+      "fraction": 0.10033129935072432,
+      "drugs": 208,
+      "proteins": 218,
+      "scaffolds": 208
+    },
+    "test": {
+      "pairs": 11275,
+      "fraction": 0.10014477692806452,
+      "drugs": 215,
+      "proteins": 220,
+      "scaffolds": 215
+    }
+  }
+}

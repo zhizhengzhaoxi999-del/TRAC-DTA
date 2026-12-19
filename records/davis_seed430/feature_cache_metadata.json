@@ -1,0 +1,54 @@
+{
+  "path": "./Data/DAVIS/plm_features_SOTA/plm_embeddings_sota_final.pt",
+  "cache_keys": [
+    "drug_feats",
+    "drug_masks",
+    "prot_feats",
+    "prot_masks",
+    "drug_ids",
+    "prot_ids",
+    "drug_id2idx",
+    "prot_id2idx",
+    "model_info"
+  ],
+  "tensors": {
+    "drug_feats": {
+      "shape": [
+        68,
+        512,
+        768
+      ],
+      "dtype": "torch.float32"
+    },
+    "drug_masks": {
+      "shape": [
+        68,
+        512
+      ],
+      "dtype": "torch.float32"
+    },
+    "prot_feats": {
+      "shape": [
+        434,
+        1024,
+        2560
+      ],
+      "dtype": "torch.float32"
+    },
+    "prot_masks": {
+      "shape": [
+        434,
+        1024
+      ],
+      "dtype": "torch.float32"
+    }
+  },
+  "model_metadata_from_cache": {},
+  "model_identity_note": "Model identity cannot be inferred from embedding dimensions; preserve original generator scripts.",
+  "max_lengths_used": {
+    "drug": 512,
+    "protein": 1024
+  },
+  "sha256": "5cd4d02da056ff10e535fab89725e1140e7616336feb4ea4889475399207fd40",
+  "size_bytes": 4659705041
+}

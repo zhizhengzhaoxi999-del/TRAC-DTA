@@ -1,0 +1,42 @@
+{
+  "seed": 42,
+  "sample_sha256": "76484745af58d4caa0c1eb8032131b2653b8471cbd1c902108710db2d5cc5933",
+  "split_sha256": "195c215991769a08d4acd111c70285ef871b454e72a4bff0c10db3b2d50185da",
+  "subsets": {
+    "train": {
+      "pairs": 90009,
+      "fraction": 0.7994617495803246,
+      "drugs": 1631,
+      "proteins": 221,
+      "scaffolds": 761
+    },
+    "val": {
+      "pairs": 11261,
+      "fraction": 0.1000204286462913,
+      "drugs": 195,
+      "proteins": 218,
+      "scaffolds": 195
+    },
+    "test": {
+      "pairs": 11317,
+      "fraction": 0.10051782177338414,
+      "drugs": 235,
+      "proteins": 221,
+      "scaffolds": 235
+    }
+  },
+  "dataset": "KIBA",
+  "affinity_unit": "raw_KIBA_score",
+  "selection": "validation_only",
+  "primary_checkpoint": "stage2_best_final_mse",
+  "stage2_initialization": "stage1_best_abs_ci",
+  "selected_epochs": {
+    "stage1_best_abs_mse": 31,
+    "stage1_best_abs_ci": 60,
+    "stage2_best_final_mse": 36,
+    "stage2_best_final_ci": 1
+  },
+  "stage1_epochs_run": 120,
+  "stage2_epochs_run": 56,
+  "config_sha256": "0e40a1952c76ec6769101b922cae6ca823b894d365b1c774e642cb0c73fcda8f"
+}

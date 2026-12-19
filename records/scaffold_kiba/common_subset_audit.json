@@ -1,0 +1,68 @@
+{
+  "protocol": "KIBA_COMMON_EXACT_SEQUENCE_v1",
+  "source_data": "./Data/KIBA",
+  "light_data": "./Data/KIBA",
+  "source_sha256": {
+    "drug_smiles.json": "1ebbc2e707ce7cc822e09142e1c4c93911eeab73f063b8a42a5fd776339115ac",
+    "protein_seq.json": "00bffba361b0a1d2b2d9391857455dac14f5d30ac1c3f795c3301ab94a024091",
+    "Y.txt": "de702b25c14556dfe027a1c1cc67c93b95e686cd64adaa439e8154db6d972ddc",
+    "ppi_data.pkl": "50efe0402542b48127994a1fe692adbabb273d8a7845bfa876b8f070b3f6404a"
+  },
+  "original_observed_pairs": 117210,
+  "retained_observed_pairs": 112587,
+  "excluded_pairs": 4623,
+  "excluded_targets": [
+    {
+      "protein_id": "P11309",
+      "protein_index": 47,
+      "excluded_pairs": 1090,
+      "reason": "no exact sequence match in official LightDTA PPI inputs"
+    },
+    {
+      "protein_id": "P27448",
+      "protein_index": 69,
+      "excluded_pairs": 734,
+      "reason": "no exact sequence match in official LightDTA PPI inputs"
+    },
+    {
+      "protein_id": "P30530",
+      "protein_index": 76,
+      "excluded_pairs": 451,
+      "reason": "no exact sequence match in official LightDTA PPI inputs"
+    },
+    {
+      "protein_id": "Q04912",
+      "protein_index": 137,
+      "excluded_pairs": 314,
+      "reason": "no exact sequence match in official LightDTA PPI inputs"
+    },
+    {
+      "protein_id": "Q13555",
+      "protein_index": 154,
+      "excluded_pairs": 606,
+      "reason": "no exact sequence match in official LightDTA PPI inputs"
+    },
+    {
+      "protein_id": "Q9BZL6",
+      "protein_index": 198,
+      "excluded_pairs": 720,
+      "reason": "no exact sequence match in official LightDTA PPI inputs"
+    },
+    {
+      "protein_id": "Q9HBY8",
+      "protein_index": 206,
+      "excluded_pairs": 708,
+      "reason": "no exact sequence match in official LightDTA PPI inputs"
+    }
+  ],
+  "retained_observed_targets": 221,
+  "retained_observed_drugs": 2061,
+  "seeds": [
+    1,
+    42,
+    222
+  ],
+  "entity_lists": "Original complete IDs/order retained to align original PLM arrays; only compatible observed pairs remain.",
+  "labels": "Raw KIBA values retained without transformations.",
+  "comparison_scope": "KIBA common exact-sequence subset, not full original KIBA."
+}

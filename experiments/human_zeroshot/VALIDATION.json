@@ -1,0 +1,68 @@
+{
+  "validated_on": "2026-10-31",
+  "checks": {
+    "unit_and_regression_tests": {
+      "passed": 13,
+      "failed": 0,
+      "command": "python -m unittest test_protocol test_regressions -v",
+      "scope": [
+        "real CPU model forwards",
+        "DeepDTA gradient update",
+        "same seed430 actual split arrays",
+        "Human overlap/deduplication/conflict rules",
+        "continuous-score AUROC/AP definitions",
+        "TRAC no-reference FINAL fallback",
+        "train-only same-target reference integrity",
+        "correct Pearson-squared rm2",
+        "exact CI versus enumerated tied pairs",
+        "frozen source-array integrity",
+        "S4PRED real FASTA ID normalization integration",
+        "reject incompatible S4PRED parameter dictionaries"
+      ]
+    },
+    "synthetic_CLI_preflight": {
+      "passed": true,
+      "scope": [
+        "separate synthetic source and fake PLM tensor shapes",
+        "preflight ZIP creation",
+        "repeated source split SHA stability",
+        "changed-input rejection and failure ZIP",
+        "CPU environment reporting"
+      ]
+    },
+    "Human_real_candidate_cleaning": {
+      "passed": true,
+      "before_KIBA_overlap": true,
+      "retained": 5997,
+      "positive": 2633,
+      "negative": 3364,
+      "duplicates_excluded": 731
+    },
+    "SMFF_author_equivalence": {
+      "passed": true,
+      "CPU_exact_parameters_and_predictions": true,
+      "reference_device_only_adapter": "Reference Tensor.cuda() is a no-op during author CPU model construction; no tensor values or architecture altered."
+    },
+    "baseline_alphabets_match_author_sources": true,
+    "DeepDTA_source_blob": "af07a87fc1282fe18c4f4d733d236456223173d0",
+    "TRAC_architecture": "All original model classes AST-identical except explicit float32 casts in final residual addition.",
+    "TRAC_training_hyperparameters": "Seed list [42] -> [430]; learning rates, losses, widths, epochs and patience unchanged. KIBA test monitoring removed.",
+    "python_syntax": true,
+    "shell_syntax": true
+  },
+  "environment": {
+    "python": "3.12.14",
+    "torch": "2.5.1+cpu",
+    "rdkit": "2026.09.1",
+    "cuda_available": false
+  },
+  "not_executed": [
+    "Real user KIBA data and feature-cache verification",
+    "Actual server CUDA/GPU compatibility",
+    "Training any model on real KIBA",
+    "S4PRED official pretrained weight download/full inference",
+    "Real MoLFormer/ESM-2 inference on Human",
+    "Human model prediction and final experimental AUROC/AUPRC"
+  ],
+  "artifact_note": "No synthetic experimental results or fitted weights are supplied."
+}

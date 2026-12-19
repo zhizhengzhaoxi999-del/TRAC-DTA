@@ -1,0 +1,17 @@
+{
+  "scope": "Human candidate cleaning only, BEFORE overlap exclusion against actual server KIBA",
+  "raw_records": 6728,
+  "retained_candidate_pairs": 5997,
+  "candidate_class_counts": {
+    "0": 3364,
+    "1": 2633
+  },
+  "exclusion_counts": {
+    "duplicate_pair": 731
+  },
+  "candidate_drugs": 2726,
+  "candidate_targets": 2001,
+  "KIBA_overlap_exclusion_completed": false,
+  "source_CPI_sha256": "0ec3598606d3cb20e65ba0e16cacd45b625994a90d4a0d301ece1e62143dedfe",
+  "record_set_equivalent_to_HiSIF": true
+}

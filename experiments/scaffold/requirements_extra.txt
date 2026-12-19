@@ -1,0 +1,10 @@
+# Keep the existing CUDA/PyTorch installation. Install a compatible PyG version.
+# Do not replace the original environment with upstream legacy PyTorch 1.8.
+torch-geometric
+rdkit
+networkx
+numpy
+pandas
+scipy
+scikit-learn
+tqdm
